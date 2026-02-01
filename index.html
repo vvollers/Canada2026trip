@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canada Trip Route - May/Jun 2026</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+      min-height: 100vh;
+      color: #fff;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      text-align: center;
+      padding: 40px 0 30px;
+    }
+    
+    .header-emoji {
+      font-size: 4rem;
+      margin-bottom: 15px;
+      filter: drop-shadow(0 0 20px rgba(233, 69, 96, 0.5));
+    }
+    
+    h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #e94560, #ff6b6b, #feca57);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      letter-spacing: -1px;
+    }
+    
+    .subtitle {
+      color: #8892b0;
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+    
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 25px;
+      flex-wrap: wrap;
+    }
+    
+    .stat {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #e94560;
+    }
+    
+    .stat-label {
+      font-size: 0.85rem;
+      color: #8892b0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .map-container {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 24px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    
+    #map {
+      height: 500px;
+      border-radius: 16px;
+      z-index: 1;
+    }
+    
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 25px;      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .section-title span {
+      font-size: 1.5rem;
+    }
+    
+    .hotels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 25px;
+      margin-bottom: 50px;
+    }
+    
+    .hotel-card {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 20px;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+    
+    .hotel-card:hover {
+      transform: translateY(-8px);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(233, 69, 96, 0.5);
+      box-shadow: 0 25px 50px rgba(233, 69, 96, 0.15);
+    }
+    
+    .hotel-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    
+    .hotel-card:hover .hotel-image {
+      transform: scale(1.05);
+    }
+    
+    .hotel-image-container {
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .hotel-badge {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: linear-gradient(135deg, #e94560, #ff6b6b);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 15px rgba(233, 69, 96, 0.5);
+    }
+    
+    .hotel-nights {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    .hotel-content {
+      padding: 25px;
+    }
+    
+    .hotel-city {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e94560;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    
+    .hotel-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    
+    .hotel-dates {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #8892b0;
+      font-size: 0.95rem;
+      margin-bottom: 15px;
+    }
+    
+    .hotel-dates svg {
+      width: 16px;
+      height: 16px;
+      opacity: 0.7;
+    }
+    
+    .hotel-description {
+      color: #a8b2c7;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+    
+    .hotel-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .feature-tag {
+      background: rgba(233, 69, 96, 0.15);
+      color: #e94560;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .transport-tag {
+      background: rgba(78, 205, 196, 0.15);
+      color: #4ecdc4;
+    }
+    
+    .leaflet-popup-content-wrapper {
+      background: #1a1a2e;
+      color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+    
+    .leaflet-popup-tip {
+      background: #1a1a2e;
+    }
+    
+    .leaflet-popup-content {
+      margin: 15px;
+    }
+    
+    .popup-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 5px;
+      color: #e94560;
+    }
+    
+    .popup-info {
+      color: #8892b0;
+      font-size: 0.9rem;
+    }
+    
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #8892b0;
+      font-size: 0.85rem;
+    }
+    
+    @media (max-width: 768px) {
+      h1 { font-size: 2rem; }
+      .hotels-grid { grid-template-columns: 1fr; }
+      .stats { gap: 20px; }
+      .stat-value { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-emoji">🍁</div>
+      <h1>Canada Trip 2026</h1>
+      <p class="subtitle">An epic journey from coast to coast</p>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value">22</div>
+          <div class="stat-label">Days</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">9</div>
+          <div class="stat-label">Cities</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">4,500+</div>
+          <div class="stat-label">Kilometers</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">2</div>
+          <div class="stat-label">Coasts</div>
+        </div>
+      </div>
+    </header>
+    
+    <div class="map-container">
+      <div id="map"></div>
+    </div>
+    
+    <h2 class="section-title"><span>🏨</span> Your Hotels</h2>
+    <div class="hotels-grid" id="hotels"></div>
+    
+    <footer>
+      <p>May 22 – June 12, 2026 • Made with ❤️ by Maxy</p>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const stops = [
+      { 
+        city: "Toronto", 
+        lat: 43.6532, 
+        lng: -79.3832, 
+        dates: "May 22–24",
+        nights: 3,
+        hotel: "The Omni King Edward Hotel",
+        dayStart: 1,
+        image: "images/toronto_king_edward.jpg",
+        description: "A historic luxury hotel known as the 'King Eddy', built in 1903. This Edwardian landmark features 301 elegant rooms in the heart of Downtown Toronto, with stunning architecture and royal heritage.",
+        features: ["Historic 1903", "Luxury", "Downtown"],
+        transport: null
+      },
+      { 
+        city: "Ottawa", 
+        lat: 45.4215, 
+        lng: -75.6972, 
+        dates: "May 25–26",
+        nights: 2,
+        hotel: "Andaz Ottawa Byward Market",
+        dayStart: 4,
+        image: "images/ottawa_andaz.jpg",
+        description: "A Hyatt lifestyle boutique hotel in the vibrant ByWard Market district. Modern design meets local culture with curated experiences and a rooftop bar overlooking Parliament Hill.",
+        features: ["Boutique", "Rooftop Bar", "ByWard Market"],
+        transport: "🚆 Train 08:32→13:32"
+      },
+      { 
+        city: "Quebec City", 
+        lat: 46.8139, 
+        lng: -71.2080, 
+        dates: "May 27–29",
+        nights: 3,
+        hotel: "The Kent House - By Aneyro",
+        dayStart: 6,
+        image: "images/quebec_kent_house.jpg",
+        description: "A charming heritage property in Old Quebec. Experience authentic French-Canadian hospitality in one of North America's most romantic and historic cities.",
+        features: ["Heritage", "Old Quebec", "Charming"],
+        transport: "🚆 Train 14:17→20:19"
+      },
+      { 
+        city: "Montreal", 
+        lat: 45.5017, 
+        lng: -73.5673, 
+        dates: "May 30–31",
+        nights: 2,
+        hotel: "Hotel Gault",
+        dayStart: 9,
+        image: "images/montreal_hotel_gault.jpg",
+        description: "An award-winning boutique hotel in a restored 1871 cotton warehouse. Industrial-chic lofts with exposed brick, soaring ceilings, and contemporary art in Old Montreal.",
+        features: ["Boutique", "Heritage 1871", "Old Montreal"],
+        transport: "🚆 Train 10:00→13:31"
+      },
+      { 
+        city: "Calgary", 
+        lat: 51.0447, 
+        lng: -114.0719, 
+        dates: "Jun 1",
+        nights: 1,
+        hotel: "Alt Hotel Calgary East Village",
+        dayStart: 11,
+        image: "images/calgary_alt_hotel.jpg",
+        description: "A stylish, eco-conscious hotel by Germain Hotels. Urban design with ultra-comfortable rooms, no-frills approach, and a prime location in Calgary's revitalized East Village.",
+        features: ["Eco-Friendly", "Urban Design", "East Village"],
+        transport: "✈️ Flight from Montreal"
+      },
+      { 
+        city: "Banff", 
+        lat: 51.1784, 
+        lng: -115.5708, 
+        dates: "Jun 2–4",
+        nights: 3,
+        hotel: "Banff Aspen Lodge",
+        dayStart: 12,
+        image: "images/banff_aspen_lodge.jpg",
+        description: "A modern mountain lodge on Banff's main street. Effortlessly-relaxed Canadian hospitality with upscale casual vibes — your trusted base for Banff National Park adventures.",
+        features: ["Mountain Lodge", "Main Street", "National Park"],
+        transport: "🚗 Drive"
+      },
+      { 
+        city: "Jasper", 
+        lat: 52.8737, 
+        lng: -118.0814, 
+        dates: "Jun 5–7",
+        nights: 3,
+        hotel: "Forest Park Hotel (Alpine Suite)",
+        dayStart: 15,
+        image: "images/jasper_forest_park.jpg",
+        description: "Signature alpine hospitality in Jasper National Park. Spacious rooms, resort-style amenities, on-site spa, and breathtaking Rocky Mountain views. Currently undergoing renovations with 20% off!",
+        features: ["Alpine Suite", "Spa", "Mountain Views"],
+        transport: "🚗 Icefields Parkway"
+      },
+      { 
+        city: "Clearwater", 
+        lat: 51.6504, 
+        lng: -120.0389, 
+        dates: "Jun 8",
+        nights: 1,
+        hotel: "Alpine Meadows Resort",
+        dayStart: 18,
+        image: "images/clearwater_alpine_meadows.jpg",
+        description: "A lakeside sanctuary on Hallamore Lake, surrounded by protected crown lands. Escape the ordinary with boat rides, paddle boarding, and serene evenings under the stars.",
+        features: ["Lakeside", "Nature", "Wells Gray"],
+        transport: "🚗 Drive"
+      },
+      { 
+        city: "Vancouver", 
+        lat: 49.2827, 
+        lng: -123.1207, 
+        dates: "Jun 9–11",
+        nights: 3,
+        hotel: "Blue Horizon Hotel",
+        dayStart: 19,
+        image: "images/vancouver_blue_horizon.jpg",
+        description: "A boutique hotel on vibrant Robson Street. Every room is a corner suite with private balcony, many offering million-dollar views of English Bay and the North Shore mountains.",
+        features: ["Robson Street", "Balcony", "Ocean Views"],
+        transport: "🚗 Drive"
+      }
+    ];
+
+    // Initialize map
+    const map = L.map('map').setView([52, -100], 4);
+    
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      subdomains: 'abcd',
+      maxZoom: 19
+    }).addTo(map);
+
+    // Custom marker icon
+    function createIcon(number) {
+      return L.divIcon({
+        className: 'custom-marker',
+        html: `<div style="
+          background: linear-gradient(135deg, #e94560, #ff6b6b);
+          color: white;
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+          font-size: 14px;
+          box-shadow: 0 4px 15px rgba(233, 69, 96, 0.5);
+          border: 3px solid white;
+          font-family: Inter, sans-serif;
+        ">${number}</div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+      });
+    }
+
+    // Add markers
+    const markers = [];
+    stops.forEach((stop, i) => {
+      const marker = L.marker([stop.lat, stop.lng], { icon: createIcon(i + 1) })
+        .addTo(map)
+        .bindPopup(`
+          <div class="popup-title">${stop.city}</div>
+          <div class="popup-info">
+            ${stop.dates} • ${stop.nights} night${stop.nights > 1 ? 's' : ''}<br>
+            <strong>${stop.hotel}</strong>
+          </div>
+        `);
+      markers.push(marker);
+    });
+
+    // Draw route lines
+    // Eastern route (Toronto -> Montreal)
+    const easternRoute = stops.slice(0, 4).map(s => [s.lat, s.lng]);
+    L.polyline(easternRoute, {
+      color: '#e94560',
+      weight: 3,
+      opacity: 0.8,
+      dashArray: '10, 10'
+    }).addTo(map);
+
+    // Flight line (Montreal -> Calgary)
+    L.polyline([
+      [stops[3].lat, stops[3].lng],
+      [stops[4].lat, stops[4].lng]
+    ], {
+      color: '#4ecdc4',
+      weight: 2,
+      opacity: 0.6,
+      dashArray: '5, 10'
+    }).addTo(map);
+
+    // Western route (Calgary -> Vancouver)
+    const westernRoute = stops.slice(4).map(s => [s.lat, s.lng]);
+    L.polyline(westernRoute, {
+      color: '#e94560',
+      weight: 3,
+      opacity: 0.8,
+      dashArray: '10, 10'
+    }).addTo(map);
+
+    // Fit bounds
+    const bounds = L.latLngBounds(stops.map(s => [s.lat, s.lng]));
+    map.fitBounds(bounds, { padding: [50, 50] });
+
+    // Build hotel cards
+    const hotelsEl = document.getElementById('hotels');
+    stops.forEach((stop, i) => {
+      const card = document.createElement('div');
+      card.className = 'hotel-card';
+      card.innerHTML = `
+        <div class="hotel-image-container">
+          <img src="${stop.image}" alt="${stop.hotel}" class="hotel-image" loading="lazy">
+          <div class="hotel-badge">${i + 1}</div>
+          <div class="hotel-nights">${stop.nights} night${stop.nights > 1 ? 's' : ''}</div>
+        </div>
+        <div class="hotel-content">
+          <div class="hotel-city">${stop.city}</div>
+          <div class="hotel-name">${stop.hotel}</div>
+          <div class="hotel-dates">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            ${stop.dates}, 2026
+          </div>
+          <p class="hotel-description">${stop.description}</p>
+          <div class="hotel-features">
+            ${stop.features.map(f => `<span class="feature-tag">${f}</span>`).join('')}
+            ${stop.transport ? `<span class="feature-tag transport-tag">${stop.transport}</span>` : ''}
+          </div>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        map.setView([stop.lat, stop.lng], 10);
+        markers[i].openPopup();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      hotelsEl.appendChild(card);
+    });
+  </script>
+</body>
+</html>
